@@ -28,6 +28,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Callable, Optional
 
+from drivers.safety.audit import SafetyAuditLog
+
 
 class SafetyViolation(Exception):
     """A safety limit was violated. Non-recoverable — the call is refused."""
@@ -101,11 +103,12 @@ class BaseMHSDriver(ABC):
     #: Layer 4 — which actions require HITL approval (set by subclass)
     irreversible_actions: set[str] = set()
 
-    def __init__(self, backend_name: str = "mock"):
+    def __init__(self, backend_name: str = "mock", audit_log: SafetyAuditLog | None = None):
         self._backend_name = backend_name
         self._status = DriverStatus.DISCONNECTED
         self._connected = False
         self._hitl = HITLGate(irreversible_actions=self.irreversible_actions)
+        self._audit = audit_log or SafetyAuditLog(self.name)
 
     @property
     def is_connected(self) -> bool:
@@ -128,6 +131,7 @@ class BaseMHSDriver(ABC):
         self._connect()
         self._connected = True
         self._status = DriverStatus.CONNECTED
+        self._audit.log("connect", {"backend": self._backend_name})
         return self.health
 
     def disconnect(self) -> None:
@@ -137,6 +141,7 @@ class BaseMHSDriver(ABC):
         self._disconnect()
         self._connected = False
         self._status = DriverStatus.DISCONNECTED
+        self._audit.log("disconnect")
 
     def _ensure_connected(self) -> None:
         """Raise if not connected. Post-teardown RPC must error, not silently succeed."""
@@ -148,6 +153,11 @@ class BaseMHSDriver(ABC):
     def check_hitl(self, action: str, approved: bool = False) -> None:
         """Check whether an action needs human approval. Raises HITLRequired if so."""
         self._hitl.check(action, approved)
+        if action in self.irreversible_actions:
+            self._audit.log(
+                "hitl_approved" if approved else "hitl_required",
+                {"action": action},
+            )
 
     # --- Abstract methods (implemented by subclass) -------------------------
 

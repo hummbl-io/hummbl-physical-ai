@@ -19,7 +19,7 @@ mcp = ["mcp>=1.0"]
 test = ["pytest>=7,<10"]
 
 [tool.setuptools]
-packages = ["drivers", "drivers.base", "drivers.gpio", "drivers.camera", "drivers.arm", "drivers.reference_files"]
+packages = ["drivers", "drivers.base", "drivers.gpio", "drivers.camera", "drivers.arm", "drivers.reference_files", "drivers.safety"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
