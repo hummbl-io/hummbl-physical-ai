@@ -266,3 +266,58 @@ class TestMCPToolAdapter:
         tools = build_arm_tools(driver)
         result = tools["get_reference"]["func"]()
         assert result["data"]["driver"] == "arm"
+
+
+class TestCartesianEnvelope:
+    """Tests for the optional Cartesian safety envelope (Layer 1 enhancement)."""
+
+    @pytest.fixture
+    def envelope_driver(self):
+        d = ArmDriver(backend=MockArmBackend(), cartesian_envelope=True)
+        d.connect()
+        return d
+
+    def test_envelope_rejects_unsafe_pose(self, envelope_driver):
+        """A pose that puts the end-effector below the table is rejected."""
+        target = _home_pose()
+        # shoulder_lift -90 = arm straight down, z = L1 - L2 - L3 - L4 = -0.215
+        target["shoulder_lift"] = -90.0
+        with pytest.raises(SafetyViolation, match="Cartesian envelope"):
+            envelope_driver.move_to(target, approved=True)
+
+    def test_envelope_allows_safe_pose(self, envelope_driver):
+        """A pose within the envelope is accepted."""
+        target = _home_pose()  # all zeros — straight forward, within envelope
+        result = envelope_driver.move_to(target, approved=True)
+        assert "end_effector" in result
+        assert result["end_effector"] is not None
+
+    def test_envelope_reports_end_effector_position(self, envelope_driver):
+        """The result includes the end-effector position when envelope is on."""
+        target = _home_pose()
+        result = envelope_driver.move_to(target, approved=True)
+        assert result["end_effector"] is not None
+        assert "x" in result["end_effector"]
+        assert "y" in result["end_effector"]
+        assert "z" in result["end_effector"]
+
+    def test_envelope_off_by_default(self, driver):
+        """Without cartesian_envelope=True, no end_effector in result."""
+        target = _home_pose()
+        result = driver.move_to(target, approved=True)
+        assert result["end_effector"] is None
+
+    def test_envelope_rejection_audited(self, envelope_driver):
+        """A Cartesian envelope rejection is logged to the audit log."""
+        target = _home_pose()
+        target["shoulder_lift"] = -90.0
+        try:
+            envelope_driver.move_to(target, approved=True)
+        except SafetyViolation:
+            pass
+        # The audit log should have a command_rejected event
+        from drivers.safety.audit import read_audit_log
+        events = read_audit_log()
+        rejected = [e for e in events if e["event"] == "command_rejected"]
+        assert len(rejected) >= 1
+        assert "cartesian envelope" in rejected[-1]["payload"]["reason"]

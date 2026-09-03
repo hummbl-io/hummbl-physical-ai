@@ -279,9 +279,10 @@ class ArmDriver(BaseMHSDriver):
     name = "arm"
     irreversible_actions = {"move_to", "move_relative", "open_gripper", "close_gripper"}
 
-    def __init__(self, backend: Optional[ArmBackend] = None) -> None:
+    def __init__(self, backend: Optional[ArmBackend] = None, *, cartesian_envelope: bool = False) -> None:
         super().__init__(backend_name=backend.__class__.__name__ if backend else "none")
         self._arm_backend: Optional[ArmBackend] = backend
+        self._cartesian_envelope = cartesian_envelope
 
     # --- Layer 0 validation ------------------------------------------------
 
@@ -363,11 +364,30 @@ class ArmDriver(BaseMHSDriver):
         # Layer 1 — cap relative motion
         current = self._arm_backend.get_pose()
         safe_target = self._validate_relative_motion(current, target)
+        # Layer 1 (optional) — Cartesian safety envelope
+        ee_position = None
+        if self._cartesian_envelope:
+            from drivers.arm.kinematics import JointAngles, validate_pose_cartesian
+            ok, reason, pos = validate_pose_cartesian(JointAngles.from_dict(safe_target))
+            ee_position = pos.as_dict()
+            if not ok:
+                self._audit.log("command_rejected", {
+                    "action": "move_to",
+                    "reason": f"cartesian envelope: {reason}",
+                    "position": ee_position,
+                })
+                raise SafetyViolation(f"Cartesian envelope violation: {reason}")
         result = self._arm_backend.move_to(safe_target)
+        self._audit.log("move_executed", {
+            "action": "move_to",
+            "target": safe_target,
+            "position": ee_position,
+        })
         return {
             "target_requested": target,
             "target_safe": safe_target,
             "clamped": target != safe_target,
+            "end_effector": ee_position,
             "result": result,
         }
 
