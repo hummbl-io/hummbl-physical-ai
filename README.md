@@ -2,21 +2,34 @@
 
 ## Purpose
 
-Research workspace for physical AI, robotics-adjacent systems, embodied constraints, and governed deployment questions.
+Research and development workspace for connecting AI agents to physical hardware via the **Model Hardware Standard (MHS)** — Anthropic's provisional standard for safety-tagged driver layers accessed through MCP.
 
-## Status
+## Current Focus (2026-09-03)
 
-Portfolio hygiene baseline created on 2026-05-26 after the 100-repo HUMMBL Gitea expansion.
+Building three MHS driver prototypes as MCP servers, using patterns extracted from 9 ancestor repos in `mhs-study/`:
+
+1. **GPIO driver** — Raspberry Pi GPIO control with sysfs backend
+2. **Camera driver** — RPi Camera Module capture with picamera2 backend
+3. **SO-101 arm driver** — LeRobot SO-101 6-DOF robotic arm with Feetech motor bus
+
+Each driver implements a 5-layer safety stack (constants → backend validation → firmware fence → MCP handler validation → tool scope/HITL) with hardware-abstracted backends (mock for development, real for deployment).
+
+## Repository Layout
+
+```
+docs/           — form responses, R&D plan, audit history
+mhs-study/      — research: STUDY_GUIDE.md + 9 ancestor repo clones (gitignored)
+drivers/        — MHS driver implementations (base, gpio, camera, arm)
+tests/          — per-driver and integration tests
+```
 
 ## Governance
 
 - Maintained under HUMMBL Gitea governance on Anvil.
 - Changes should use branches, pull requests, and bus receipts for consequential updates.
 - Do not add secrets, credentials, private keys, or unreviewed vendor code.
+- Ancestor repos in `mhs-study/` are third-party reference clones (gitignored) — not our IP.
 
-## Next Actions
+## License
 
-1. Define the repo owner and maintenance agent.
-2. Add the canonical source-of-truth note if this repo mirrors another surface.
-3. Add tests or validation fixtures before any runtime code lands.
-4. Re-run portfolio scoring after the first substantive implementation pass.
+MIT OR Apache-2.0 — see `LICENSE`.

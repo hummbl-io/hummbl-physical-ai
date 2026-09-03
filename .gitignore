@@ -10,3 +10,33 @@ credentials
 credentials.json
 *.keystore
 *.jks
+
+# MHS ancestor repos — third-party reference clones, not our IP.
+# Source files are kept locally for reading; do not commit upstream repos.
+# Tracked artifacts: STUDY_GUIDE.md, docs/, drivers/, reference-files/
+mhs-study/gently/
+mhs-study/gently-meta/
+mhs-study/lerobot/
+mhs-study/mcp-python-sdk/
+mhs-study/mcp-spec/
+mhs-study/modular_client_python/
+mhs-study/pylabrobot/
+mhs-study/serial_interface_python/
+mhs-study/strands-robots/
+
+# Python build artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
