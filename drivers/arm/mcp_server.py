@@ -185,3 +185,9 @@ def run_arm_mcp_server(driver: ArmDriver) -> None:
         mcp.tool()(func)
 
     mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    from drivers.arm import ArmDriver, MockArmBackend
+
+    run_arm_mcp_server(ArmDriver(backend=MockArmBackend()))

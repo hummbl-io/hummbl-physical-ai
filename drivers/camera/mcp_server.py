@@ -182,3 +182,9 @@ def run_camera_mcp_server(driver: CameraDriver) -> None:
         mcp.tool()(func)
 
     mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    from drivers.camera import CameraDriver, MockCameraBackend
+
+    run_camera_mcp_server(CameraDriver(backend=MockCameraBackend()))

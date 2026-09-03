@@ -221,3 +221,9 @@ def run_gpio_mcp_server(driver: GPIODriver) -> None:
         mcp.tool()(func)
 
     mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    from drivers.gpio import GPIODriver, MockGPIOBackend
+
+    run_gpio_mcp_server(GPIODriver(backend=MockGPIOBackend()))
