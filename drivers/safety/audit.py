@@ -131,6 +131,10 @@ class SafetyAuditLog:
         }
         try:
             self._write_record(record)
+        except OSError as exc:
+            if "SYMLINK" in str(exc):
+                raise
+            logger.warning("[mhs-audit] %s: write failed: %s", self.driver_name, exc)
         except Exception as exc:
             logger.warning("[mhs-audit] %s: write failed: %s", self.driver_name, exc)
 
