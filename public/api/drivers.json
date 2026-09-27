@@ -1,0 +1,41 @@
+[
+  {
+    "id": "gpio",
+    "name": "RPi GPIO Driver",
+    "device": "Raspberry Pi 4 / 5 GPIO Header",
+    "backend": "sysfs / mock",
+    "capabilities": [
+      "Digital Read",
+      "Digital Write",
+      "PWM Control",
+      "Pin Discovery"
+    ],
+    "safety_profile": "Non-destructive low-voltage digital I/O"
+  },
+  {
+    "id": "camera",
+    "name": "RPi Camera Module Driver",
+    "device": "Sony IMX708 Camera Module 3",
+    "backend": "picamera2 / mock",
+    "capabilities": [
+      "Frame Capture",
+      "Resolution Modes (1080p, 720p)",
+      "Exposure Control",
+      "Auto-focus"
+    ],
+    "safety_profile": "Read-only sensory input with rate-limiting"
+  },
+  {
+    "id": "arm",
+    "name": "LeRobot SO-101 6-DOF Arm Driver",
+    "device": "SO-101 Robotic Manipulator (Feetech STS3215 Servos)",
+    "backend": "serial_bus / mock",
+    "capabilities": [
+      "Joint Angle Control (6-DOF)",
+      "Pose Interpolation",
+      "Gripper Clamping",
+      "Collision Prevention"
+    ],
+    "safety_profile": "Full 5-layer safety stack with mandatory HITL approval for angles > 120 deg or gripper force > 5N"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "name": "HUMMBL Physical AI",
+  "short_name": "Physical AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090e17",
+  "theme_color": "#14b8a6",
+  "description": "Model Hardware Standard (MHS) driver architecture at physical-ai.hummbl.dev"
+}
