@@ -1,7 +1,7 @@
-# MHS Access Form — HUMMBL, LLC Submission
+# MHS Access Form — HUMMBL Submission
 
 **Date:** 2026-09-02 (evening)
-**Submitted by:** Reuben Bowlby, HUMMBL, LLC
+**Submitted by:** Reuben Bowlby, HUMMBL
 **Form:** "Using the Model Hardware Standard" (Anthropic MHS research preview)
 **Source:** Clipboard history on Delta (`~/.local/state/omarchy/clipboard-history.json`)
 **Purpose:** Durable record of the access request responses before clipboard history rolls over.
@@ -10,7 +10,7 @@
 
 ## Context
 
-Anthropic announced **MHS (Model Hardware Standard)** — a provisional research-preview standard for connecting AI agents (Claude Code) to physical hardware via a standardized, safety-tagged driver layer accessed through MCP. HUMMBL, LLC filled out the Google Form to request access.
+Anthropic announced **MHS (Model Hardware Standard)** — a provisional research-preview standard for connecting AI agents (Claude Code) to physical hardware via a standardized, safety-tagged driver layer accessed through MCP. HUMMBL filled out the Google Form to request access.
 
 ## Form Responses
 

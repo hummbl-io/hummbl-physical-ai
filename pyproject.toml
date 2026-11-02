@@ -9,7 +9,7 @@ description = "MHS driver implementations for HUMMBL physical AI — GPIO, Camer
 readme = "README.md"
 license = {text = "MIT OR Apache-2.0"}
 requires-python = ">=3.10"
-authors = [{name = "HUMMBL, LLC"}]
+authors = [{name = "HUMMBL"}]
 
 # Safety core is stdlib-only. MCP SDK is an optional extra for the server adapter.
 dependencies = []
