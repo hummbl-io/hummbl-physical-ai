@@ -1,15 +1,21 @@
-"""SO-101 Simulation Twin & Hardware Calibration Safety Guard (FW-PHYS-SO101-01).
+"""SO-101 simulation profile and explicit metadata checks (FW-PHYS-SO101-01).
 
-Separates approximate simulation kinematics from measured physical-hardware safety
-enforcement so approximate default DH link lengths can never be used silently
-to certify real hardware trajectories. Stdlib only.
+These checks apply only where a caller invokes them. They do not verify a
+calibration receipt, certify a trajectory, or control a hardware driver.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Literal
 
-from .kinematics import LINK_LENGTHS, WORKSPACE_ENVELOPE, Position3D
+from .kinematics import (
+    LINK_LENGTHS,
+    WORKSPACE_ENVELOPE,
+    Position3D,
+    _envelope_errors,
+    _finite_number,
+    _workspace_violations,
+)
 
 CalibrationMode = Literal["SIMULATION_APPROXIMATE", "MEASURED_HARDWARE"]
 
@@ -22,16 +28,28 @@ class ArmCalibrationProfile:
     calibration_receipt: str | None = None
 
     def assert_safe_for_target(self, target: Literal["simulation", "hardware"]) -> None:
+        """Validate profile metadata for the caller's explicitly selected target."""
+        if target not in ("simulation", "hardware"):
+            raise ValueError("Unknown calibration target")
+        if self.mode not in ("SIMULATION_APPROXIMATE", "MEASURED_HARDWARE"):
+            raise ValueError("Unknown calibration mode")
         if target == "hardware":
-            if self.mode != "MEASURED_HARDWARE" or not self.calibration_receipt:
+            if (
+                self.mode != "MEASURED_HARDWARE"
+                or not isinstance(self.calibration_receipt, str)
+                or not self.calibration_receipt.strip()
+            ):
                 raise PermissionError(
                     "Fail-closed K14 guard: hardware safety enforcement requires "
                     "mode='MEASURED_HARDWARE' and a recorded calibration_receipt."
                 )
         for key in ("L1", "L2", "L3", "L4"):
             val = self.link_lengths.get(key, 0.0)
-            if not isinstance(val, (int, float)) or val <= 0.0:
-                raise ValueError(f"Invalid link length {key}={val!r}")
+            if not _finite_number(val) or val <= 0.0:
+                raise ValueError(f"Invalid link length {key}")
+        errors = _envelope_errors(self.workspace_envelope)
+        if errors:
+            raise ValueError(", ".join(errors))
 
 
 def default_simulation_profile() -> ArmCalibrationProfile:
@@ -48,10 +66,6 @@ def position_in_envelope(
     pos: Position3D,
     envelope: dict[str, tuple[float, float]] = WORKSPACE_ENVELOPE,
 ) -> tuple[bool, list[str]]:
-    violations: list[str] = []
-    for axis in ("x", "y", "z"):
-        lo, hi = envelope[axis]
-        val = getattr(pos, axis)
-        if val < lo or val > hi:
-            violations.append(f"{axis}={val:.4f} outside [{lo:.4f}, {hi:.4f}]")
-    return (len(violations) == 0), violations
+    """Return all violations using the same checks as the Cartesian helper."""
+    violations = _workspace_violations(pos, envelope)
+    return not violations, violations

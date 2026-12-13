@@ -160,6 +160,43 @@ def forward_kinematics(joints: JointAngles) -> Position3D:
     return Position3D(x=x, y=y, z=z)
 
 
+def _finite_number(value: object) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def _envelope_errors(envelope: dict[str, tuple[float, float]]) -> list[str]:
+    errors = []
+    for axis in ("x", "y", "z"):
+        bounds = envelope.get(axis)
+        if (not isinstance(bounds, (list, tuple)) or len(bounds) != 2
+                or not all(_finite_number(v) for v in bounds) or bounds[0] > bounds[1]):
+            errors.append(f"Invalid or missing bounds for {axis}")
+    return errors
+
+
+def _workspace_violations(
+    position: Position3D, envelope: dict[str, tuple[float, float]]
+) -> list[str]:
+    errors = _envelope_errors(envelope)
+    if errors:
+        return errors
+    for axis in ("x", "y", "z"):
+        lo, hi = envelope[axis]
+        val = getattr(position, axis)
+        if not _finite_number(val):
+            errors.append(f"{axis} must be a finite number")
+        elif val < lo:
+            errors.append(f"{axis}={val:.3f} below minimum {lo:.3f}")
+        elif val > hi:
+            errors.append(f"{axis}={val:.3f} above maximum {hi:.3f}")
+    return errors
+
+
 def check_workspace_envelope(
     position: Position3D,
     envelope: dict[str, tuple[float, float]] | None = None,
@@ -174,14 +211,9 @@ def check_workspace_envelope(
         (within_envelope, reason) — reason is "" if within, else a description
         of which axis is out of bounds.
     """
-    env = envelope or WORKSPACE_ENVELOPE
-    for axis, (lo, hi) in env.items():
-        val = getattr(position, axis)
-        if val < lo:
-            return False, f"{axis}={val:.3f} below minimum {lo:.3f}"
-        if val > hi:
-            return False, f"{axis}={val:.3f} above maximum {hi:.3f}"
-    return True, ""
+    env = WORKSPACE_ENVELOPE if envelope is None else envelope
+    errors = _workspace_violations(position, env)
+    return (False, errors[0]) if errors else (True, "")
 
 
 def check_reach(position: Position3D, max_reach: float = MAX_REACH) -> tuple[bool, str]:
@@ -194,8 +226,12 @@ def check_reach(position: Position3D, max_reach: float = MAX_REACH) -> tuple[boo
     Returns:
         (within_reach, reason) — reason is "" if within, else a description.
     """
-    origin = Position3D(0.0, 0.0, 0.0)
-    dist = position.distance_from(origin)
+    if not _finite_number(max_reach) or max_reach <= 0:
+        return False, "Maximum reach must be finite and positive"
+    coordinates = (position.x, position.y, position.z)
+    if not all(_finite_number(v) for v in coordinates):
+        return False, "Position must contain only finite coordinates"
+    dist = math.hypot(*coordinates)
     if dist > max_reach:
         return False, f"distance {dist:.3f}m exceeds max reach {max_reach:.3f}m"
     return True, ""
