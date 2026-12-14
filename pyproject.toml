@@ -15,7 +15,7 @@ authors = [{name = "HUMMBL"}]
 dependencies = []
 
 [project.optional-dependencies]
-mcp = ["mcp>=1.0"]
+mcp = ["mcp>=2.0,<3"]
 test = ["pytest>=7,<10"]
 
 [tool.setuptools]
