@@ -8,7 +8,10 @@ on:
 
 jobs:
   test:
-    runs-on: [self-hosted, Linux]
+    # GitHub-hosted: a Python package test matrix needs no host state.
+    # Public repositories must not schedule on fleet self-hosted runners
+    # (agents#2695); hosted Linux runners are free for public repos.
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       matrix:
