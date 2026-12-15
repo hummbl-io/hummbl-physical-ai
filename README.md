@@ -32,4 +32,4 @@ tests/          — per-driver and integration tests
 
 ## License
 
-MIT OR Apache-2.0 — see `LICENSE`.
+MIT OR Apache-2.0 — see [LICENSE](LICENSE), [LICENSE-MIT](LICENSE-MIT), and [LICENSE-APACHE](LICENSE-APACHE).
