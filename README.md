@@ -25,7 +25,7 @@ tests/          — per-driver and integration tests
 
 ## Governance
 
-- Maintained under HUMMBL Gitea governance on Anvil.
+- Maintained under HUMMBL governance; canonical repo is on GitHub (hummbl-io org).
 - Changes should use branches, pull requests, and bus receipts for consequential updates.
 - Do not add secrets, credentials, private keys, or unreviewed vendor code.
 - Ancestor repos in `mhs-study/` are third-party reference clones (gitignored) — not our IP.
